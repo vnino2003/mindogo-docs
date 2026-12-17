@@ -20,7 +20,7 @@ export function hello() {
       /* no session storage: ask the server */
     }
     try {
-      const response = await fetch('/api/hello', { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(2500) })
+      const response = await fetch('api/hello', { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(2500) })
       if (!response.ok || !response.headers.get('content-type')?.includes('json')) return { ai: false }
       const data = await response.json()
       const result = { ai: data.ai === true }

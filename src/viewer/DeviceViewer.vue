@@ -242,7 +242,7 @@ function onKey(e) {
       <div v-if="!supported" class="viewer-fallback">
         <p class="eyebrow">3D view unavailable</p>
         <p>This browser cannot render WebGL. The device is shown with photos below; every part is described in <a :href="href('components')">Components &amp; BOM</a>.</p>
-        <img src="/img/interior.webp" alt="Inside the device with labelled modules" style="border-radius:8px;max-height:360px;object-fit:contain" />
+        <img src="img/interior.webp" alt="Inside the device with labelled modules" style="border-radius:8px;max-height:360px;object-fit:contain" />
       </div>
 
       <button

@@ -69,7 +69,7 @@ async function resolveAnswer(question) {
   if (navigational(question, local)) return local
   if (!(await hello()).ai) return local
   try {
-    const response = await fetch('/api/ask', {
+    const response = await fetch('api/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ question }),

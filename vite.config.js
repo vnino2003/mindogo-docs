@@ -19,7 +19,10 @@ function guideServer(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [vue(), guideServer(env)],
+    // Relative asset paths: the built site works from any folder, such as GitHub Pages' /mindogo-docs/.
+    base: './',
+    // Template image paths such as img/x.webp point at public/ files as they are, not at modules to bundle.
+    plugins: [vue({ template: { transformAssetUrls: false } }), guideServer(env)],
     build: {
       // three.js lives in the lazily loaded 3D viewer chunk (~540 kB, ~140 kB gzip); docs pages never wait for it.
       chunkSizeWarningLimit: 600,

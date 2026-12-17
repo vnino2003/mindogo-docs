@@ -109,7 +109,7 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
       <Icon :name="store.navOpen ? 'close' : 'menu'" />
     </button>
     <a class="brand" :href="href('overview')" aria-label="MindoGo technical docs, home">
-      <img class="brand-mark" src="/mindogo-mark.svg" width="34" height="34" alt="" />
+      <img class="brand-mark" src="mindogo-mark.svg" width="34" height="34" alt="" />
       <span class="brand-name">{{ project.name }}</span>
       <small>technical docs</small>
     </a>

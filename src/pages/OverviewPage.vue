@@ -38,7 +38,7 @@ const ways = [
     </div>
     <figure class="hero-figure">
       <div class="hero-stage" :class="{ interactive: viewerReady }">
-        <img v-if="!viewerReady" class="hero-poster" src="/img/tracker-preview.webp" width="816" height="600" fetchpriority="high" alt="Assembled GPS tracker with its LTE antenna and external GPS receiver" />
+        <img v-if="!viewerReady" class="hero-poster" src="img/tracker-preview.webp" width="816" height="600" fetchpriority="high" alt="Assembled GPS tracker with its LTE antenna and external GPS receiver" />
         <DeviceViewer mode="compact" @ready="viewerReady = true" />
       </div>
       <figcaption>
@@ -86,7 +86,7 @@ const ways = [
     <header><SectionTitle id="device">The tracking device</SectionTitle><p>{{ overview.summary }}</p></header>
     <div class="home-cols">
       <figure class="figure reveal" v-reveal style="margin-top:var(--s-4)">
-        <img src="/img/interior.webp" width="1600" height="1867" alt="Two opened units showing the A7670C modem, NEO-6M GPS, ESP32, CD42 module and carrier PCB" loading="lazy" />
+        <img src="img/interior.webp" width="1600" height="1867" alt="Two opened units showing the A7670C modem, NEO-6M GPS, ESP32, CD42 module and carrier PCB" loading="lazy" />
         <figcaption>Two built units with the lid removed. The LiPo battery sits under the carrier board.</figcaption>
       </figure>
       <div>
@@ -115,7 +115,7 @@ const ways = [
       </div>
     </div>
     <figure class="figure reveal" v-reveal>
-      <img src="/img/exterior.webp" width="1600" height="555" alt="Assembled device with lid label DEVICE-03, LTE antenna, USB-C port, rocker switch and three status lights" loading="lazy" />
+      <img src="img/exterior.webp" width="1600" height="555" alt="Assembled device with lid label DEVICE-03, LTE antenna, USB-C port, rocker switch and three status lights" loading="lazy" />
       <figcaption>(a) Lid, status lights and switch · (b) LTE antenna and USB-C port · (c) Power, GPS and network lights.</figcaption>
     </figure>
   </section>

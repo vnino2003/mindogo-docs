@@ -16,8 +16,8 @@ const DeviceViewer = defineAsyncComponent(() => import('../viewer/DeviceViewer.v
 
   <SectionTitle id="layers">Top and bottom layers</SectionTitle>
   <div class="grid-2">
-    <figure class="figure"><img src="/models/pcb-top.png" alt="PCB top side: copper, pads and silkscreen" loading="lazy" /><figcaption>Top side — silkscreen, pads and top copper.</figcaption></figure>
-    <figure class="figure"><img src="/models/pcb-bottom.png" alt="PCB bottom side copper" loading="lazy" style="transform:scaleX(-1)" /><figcaption>Bottom side, viewed from below.</figcaption></figure>
+    <figure class="figure"><img src="models/pcb-top.png" alt="PCB top side: copper, pads and silkscreen" loading="lazy" /><figcaption>Top side — silkscreen, pads and top copper.</figcaption></figure>
+    <figure class="figure"><img src="models/pcb-bottom.png" alt="PCB bottom side copper" loading="lazy" style="transform:scaleX(-1)" /><figcaption>Bottom side, viewed from below.</figcaption></figure>
   </div>
   <p>The silkscreen still shows the footprints <code>J_TOF_EXT</code>, <code>R1</code> and <code>R2</code> from the removed passenger-counting sensor; they are left unpopulated.</p>
 
