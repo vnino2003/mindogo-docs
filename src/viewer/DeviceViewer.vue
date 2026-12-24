@@ -182,6 +182,7 @@ onMounted(() => {
   if (!supported) { loading.value = false; return }
   const s = new DeviceScene(stage.value, {
     model: device,
+    minFov: compact.value ? device.compactMinFov : 0,
     swing: compact.value && device.orient === 'wall', // turn left and right; the back of a wall mount is not worth showing
     reducedMotion: store.reducedMotion,
     lite: state.lite,

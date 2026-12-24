@@ -506,6 +506,7 @@ export class DeviceScene {
     // keep the horizontal field of view on narrow / portrait stages so the device is not cropped
     const t = Math.tan(THREE.MathUtils.degToRad(16))
     this.camera.fov = aspect >= 1.4 ? 32 : THREE.MathUtils.radToDeg(2 * Math.atan((t * 1.4) / aspect))
+    if (this.opts.minFov) this.camera.fov = Math.max(this.camera.fov, this.opts.minFov) // tall models on wide stages
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(w, h)
   }
