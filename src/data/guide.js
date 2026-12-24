@@ -21,6 +21,7 @@ export const whispers = {
   simulator: ['Flip the switch!', 'Try 20× speed.'],
   explorer: ['Drag to turn the device.', 'Click a part.'],
   specs: ['Some values still need measuring.'],
+  compare: ['V2 is a design, not a device yet.'],
   power: ['It keeps going on battery.'],
   default: ['Ask me!', 'Psst…', 'Need a hand?'],
 }
@@ -31,6 +32,7 @@ export const arrivals = {
   security: 'Start with the trust boundaries.',
   simulator: 'Press the power switch to start.',
   explorer: 'Click a part to learn what it does.',
+  compare: 'V1 exists. V2 is still a design.',
   limitations: 'Everything still to verify is here.',
   troubleshooting: 'Find the symptom, then the fix.',
 }
@@ -41,6 +43,12 @@ export const arrivals = {
  * Every reply repeats what the linked page says; nothing here is new information.
  */
 export const destinations = [
+  {
+    words: /\b(v2|v1|version|versions|redesign|cradle|latch|adhesive|slide\w*)\b/i,
+    href: '#/compare',
+    reply: 'V2 is a proposed redesign: no battery, a USB-C supply, three front lights and a slide-in cradle. It has not been built yet. V1 is the prototype that exists today.',
+    label: 'Open V1 vs V2',
+  },
   {
     words: /\b(certificate|cert|tls|ssl|https|verif\w*|encrypt\w*)\b/i,
     href: '#/security/current',
@@ -62,7 +70,7 @@ export const destinations = [
   {
     words: /\b(3d|model|explorer|rotate|stl)\b/i,
     href: '#/explorer',
-    reply: 'The 3D explorer shows the casing and its parts. Click a part to see what it does.',
+    reply: 'The 3D explorer shows V1, the existing prototype, and the proposed V2. Click a part to see what it does.',
     label: 'Open the 3D explorer',
   },
   {

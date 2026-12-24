@@ -18,6 +18,7 @@ import TechStackPage from './pages/TechStackPage.vue'
 import AdaptationPage from './pages/AdaptationPage.vue'
 import ExplorerPage from './pages/ExplorerPage.vue'
 import SimulatorPage from './pages/SimulatorPage.vue'
+import ComparePage from './pages/ComparePage.vue'
 import SpecsPage from './pages/SpecsPage.vue'
 import ArchitecturePage from './pages/ArchitecturePage.vue'
 import ComponentsPage from './pages/ComponentsPage.vue'
@@ -33,7 +34,7 @@ import TroubleshootingPage from './pages/TroubleshootingPage.vue'
 import LimitationsPage from './pages/LimitationsPage.vue'
 
 const views = {
-  overview: OverviewPage, system: SystemPage, techstack: TechStackPage, adaptation: AdaptationPage, explorer: ExplorerPage, simulator: SimulatorPage, specs: SpecsPage, architecture: ArchitecturePage,
+  overview: OverviewPage, system: SystemPage, techstack: TechStackPage, adaptation: AdaptationPage, explorer: ExplorerPage, simulator: SimulatorPage, compare: ComparePage, specs: SpecsPage, architecture: ArchitecturePage,
   components: ComponentsPage, pcb: PcbPage, power: PowerPage, enclosure: EnclosurePage, firmware: FirmwarePage,
   workflow: WorkflowPage, communication: CommunicationPage, security: SecurityPage, installation: InstallationPage,
   troubleshooting: TroubleshootingPage, limitations: LimitationsPage,

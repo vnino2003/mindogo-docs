@@ -1,11 +1,13 @@
-// Three.js scene for the MindoGo tracking prototype explorer.
-// All part geometry is defined in case coordinates (see data/parts3d.js); the root group converts
-// case (X, Y, Z-up) into three.js world (x = X - 42.5, y = Z, z = 40 - Y).
+// Three.js scene for the MindoGo tracker explorer. opts.model is one entry of viewer/deviceModels.js.
+// Parts are defined in case coordinates. V1 stands on a floor: the root group converts case (X, Y, Z-up)
+// into three.js world (x = X - 42.5, y = Z, z = 40 - Y). V2 hangs on a wall: its case frame is the world frame.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { parts, views } from '../data/parts3d.js'
+import { deviceModels } from './deviceModels.js'
 import { buildModel } from './models.js'
 
 const ACCENT = new THREE.Color('#22d3ee')
@@ -67,7 +69,16 @@ function makeMaterials() {
     clearSleeve: std({ color: '#f4f4f2', roughness: 0.15, transparent: true, opacity: 0.45, depthWrite: false }),
     tapeBlue: std({ color: '#3b5bd6', roughness: 0.35, transparent: true, opacity: 0.85 }),
     puck: std({ color: '#1b1c1e', roughness: 0.7 }),
-    antennaWhite: std({ color: '#efefeb', roughness: 0.7 }),
+    antennaBlack: std({ color: '#17181a', roughness: 0.62 }),
+    // V2 case, cradle and lights
+    v2Cradle: std({ color: '#212326', roughness: 0.8 }),
+    v2Green: std({ color: '#5d7f6b', roughness: 0.75 }),
+    v2Latch: std({ color: '#7fa08d', roughness: 0.7 }),
+    v2White: std({ color: '#f2f2ee', roughness: 0.6 }),
+    v2Keeper: std({ color: '#6b6f74', roughness: 0.75 }),
+    v2LensOn: std({ color: '#0c7a34', emissive: '#19e055', emissiveIntensity: 1.3, roughness: 0.3 }),
+    v2Lens: std({ color: '#c9d2d3', roughness: 0.3, transparent: true, opacity: 0.9 }),
+    wire_white: std({ color: '#e6e6e2', roughness: 0.5 }),
     rubberBlack: std({ color: '#0f0f10', roughness: 0.9 }),
     holeDark: std({ color: '#050505', roughness: 1 }),
     decal: std({ color: '#ffffff', roughness: 0.6, transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
@@ -80,6 +91,8 @@ export class DeviceScene {
   constructor(container, opts = {}) {
     this.container = container
     this.opts = opts
+    this.model = opts.model || deviceModels.v1
+    this.wall = this.model.orient === 'wall'
     this.reducedMotion = !!opts.reducedMotion
     this.lite = !!opts.lite
     this.onSelect = opts.onSelect || (() => {})
@@ -87,7 +100,7 @@ export class DeviceScene {
     this.onLoad = opts.onLoad || (() => {})
     this.onError = opts.onError || (() => {})
     this.partObjects = new Map() // id -> { group, meshes, def }
-    this.visible = new Map(parts.map(p => [p.id, true]))
+    this.visible = new Map(this.model.parts.map(p => [p.id, true]))
     this.explode = 0
     this.explodeTarget = 0
     this.casingOpacity = 1
@@ -101,6 +114,7 @@ export class DeviceScene {
 
   _init() {
     const { container } = this
+    const { views } = this.model
     const w = container.clientWidth, h = container.clientHeight
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
     renderer.setPixelRatio(this.lite ? 1 : Math.min(window.devicePixelRatio, 2))
@@ -150,16 +164,15 @@ export class DeviceScene {
     scene.add(rim)
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.ShadowMaterial({ opacity: 0.16 }))
-    ground.rotation.x = -Math.PI / 2
-    ground.position.y = -0.05
+    if (this.wall) ground.position.z = -4.85 // the vehicle panel behind the cradle
+    else { ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05 }
     ground.receiveShadow = true
     scene.add(ground)
     this.ground = ground
 
     // case → world
     const root = new THREE.Group()
-    root.rotation.x = -Math.PI / 2
-    root.position.set(-42.5, 0, 40)
+    if (!this.wall) { root.rotation.x = -Math.PI / 2; root.position.set(-42.5, 0, 40) }
     scene.add(root)
     this.root = root
 
@@ -201,8 +214,18 @@ export class DeviceScene {
     let pending = 0
     const done = () => { if (--pending === 0) this.onLoad() }
     pending++
+    // one file with all CAD meshes of the model (V2); parts pick their meshes by node name
+    let glbNodes = null
+    if (this.model.glb) {
+      glbNodes = new GLTFLoader().loadAsync(this.model.glb).then(g => {
+        const nodes = {}
+        g.scene.traverse(o => { if (o.isMesh) nodes[o.name] = o.geometry })
+        return nodes
+      })
+      glbNodes.catch(() => this.onError(this.model.glb))
+    }
 
-    for (const def of parts) {
+    for (const def of this.model.parts) {
       const group = new THREE.Group()
       group.userData.partId = def.id
       const meshes = []
@@ -261,6 +284,20 @@ export class DeviceScene {
             o.userData.partId = def.id
             meshes.push(o)
           })
+        } else if (p.type === 'glb') {
+          pending++
+          glbNodes.then(nodes => {
+            add(toCreasedNormals(nodes[p.node], 0.6), p.mat)
+            if (def.casing) this._applyCasing()
+          }).catch(() => this.onError(p.node)).finally(done)
+        } else if (p.type === 'board') {
+          this._addBoard(p, def, add, url => {
+            pending++
+            const t = texLoader.load(url, done, undefined, done)
+            t.colorSpace = THREE.SRGBColorSpace
+            t.anisotropy = 8
+            return t
+          })
         } else if (p.type === 'stl') {
           pending++
           loader.load(p.url, geo => {
@@ -280,6 +317,34 @@ export class DeviceScene {
       this.partObjects.set(def.id, { group, meshes, def, offset })
     }
     done()
+  }
+
+  // Circuit board with a free outline: extruded edge plus a textured face on each side.
+  _addBoard(p, def, add, loadTex) {
+    const shape = new THREE.Shape(p.outline.map(q => new THREE.Vector2(...q)))
+    for (const [x, y] of p.holes) shape.holes.push(new THREE.Path().absarc(x, y, p.r, 0, Math.PI * 2, true))
+    const [bx, by, bw, bh] = p.box
+    const face = (url, z, back) => {
+      const geo = new THREE.ShapeGeometry(shape, 24)
+      const pos = geo.attributes.position, uv = geo.attributes.uv
+      for (let i = 0; i < pos.count; i++) {
+        const u = (pos.getX(i) - bx) / bw
+        uv.setXY(i, back ? 1 - u : u, (pos.getY(i) - by) / bh)
+      }
+      if (back) { // seen from behind
+        const idx = geo.index.array
+        for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]]
+        geo.computeVertexNormals()
+      }
+      const m = this._material('boardGreen', def.id)
+      m.color.set('#ffffff')
+      m.map = loadTex(url)
+      m.roughness = 0.55
+      add(geo, null, m).position.z = z
+    }
+    add(new THREE.ExtrudeGeometry(shape, { depth: p.t, bevelEnabled: false, curveSegments: 24 }), 'boardGreen').position.z = p.z
+    face(p.top, p.z + p.t + 0.02, false)
+    face(p.bottom, p.z - 0.02, true)
   }
 
   _bindEvents() {
@@ -339,7 +404,7 @@ export class DeviceScene {
   // ── Public API ────────────────────────────────────────────────────────
   setPartVisible(id, v) { this.visible.set(id, v); this._applyVisibility() }
   setGroupVisible(groupId, v) {
-    for (const p of parts) if (p.group === groupId) this.visible.set(p.id, v)
+    for (const p of this.model.parts) if (p.group === groupId) this.visible.set(p.id, v)
     this._applyVisibility()
   }
   isPartVisible(id) { return this.visible.get(id) }
@@ -383,9 +448,15 @@ export class DeviceScene {
   }
 
   setView(viewId) {
-    const v = views.find(x => x.id === viewId)
+    const v = this.model.views.find(x => x.id === viewId)
     if (!v) return
     this._tweenCamera(new THREE.Vector3(...v.pos), new THREE.Vector3(...v.target))
+  }
+
+  // Camera for the exploded view, when the model defines one (V2: from the side, so the lid hides nothing)
+  setExplodeView() {
+    const v = this.model.explodeCamera
+    if (v) this._tweenCamera(new THREE.Vector3(...v[0]), new THREE.Vector3(...v[1]))
   }
 
   reset() {
@@ -400,7 +471,7 @@ export class DeviceScene {
     const w = this.container.clientWidth, h = this.container.clientHeight
     const v = new THREE.Vector3()
     // closed, opaque casing: label only what can be seen from outside
-    const shell = this.partObjects.get('shell')?.group
+    const shell = this.partObjects.get(this.model.shellId)?.group
     const closed = shell?.visible && this.casingOpacity >= 0.6 && this.explode < 0.1
     for (const { group, def } of this.partObjects.values()) {
       if (!def.hotspot || !group.visible || !def.anchor) continue
@@ -481,7 +552,8 @@ export class DeviceScene {
   _applyExplode() {
     for (const { group, offset } of this.partObjects.values()) group.position.copy(offset).multiplyScalar(this.explode)
     // keep the shadow catcher under the lowest part
-    this.ground.position.y = Math.min(0, -34 * this.explode) - 0.05
+    if (this.wall) this.ground.visible = this.explode < 0.02 // no panel behind the exploded parts
+    else this.ground.position.y = Math.min(0, -34 * this.explode) - 0.05
     this._applyVisibility()
   }
 

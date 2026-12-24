@@ -9,6 +9,8 @@ import DataTable from '../components/DataTable.vue'
 <template>
   <p>The device runs from a <strong>5 V USB socket</strong> in the vehicle, with a <strong>3.7 V 2000 mAh LiPo battery</strong> as backup.</p>
 
+  <p>This page describes V1, the existing prototype. The proposed V2 has no battery: see <a href="#/compare/power">V1 vs V2</a>.</p>
+
   <SectionTitle id="how">How the power supply works</SectionTitle>
   <ol class="steps">
     <li><h4>5 V comes in through USB-C</h4><p>A USB cable runs from the vehicle's 5 V USB socket to the USB-C port on the left wall of the case.</p></li>

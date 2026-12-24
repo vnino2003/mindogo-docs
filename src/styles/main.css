@@ -870,3 +870,32 @@ input[type='range'].range { width: 100%; accent-color: var(--accent); }
 .page:focus { outline: none; }
 
 @media (max-width: 640px) { .hide-sm { display: none; } }
+
+/* ── V1 vs V2 page ── */
+.vs { border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--shadow-1); margin: var(--s-4) 0 var(--s-6); overflow: hidden; }
+.vs-row { display: grid; grid-template-columns: 132px repeat(2, minmax(0, 1fr)); gap: var(--s-5); padding: var(--s-4) var(--s-5); }
+.vs-row + .vs-row { border-top: 1px solid var(--line); }
+.vs-head { background: var(--surface-2); font-size: var(--fs-13); font-weight: 600; color: var(--text-2); align-items: center; }
+.vs-head > span { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.page .vs-row h3 { margin: 0; font-size: var(--fs-15); }
+.vs-row p { margin: 0; font-size: var(--fs-15); color: var(--text-2); }
+.vs-tag { display: none; }
+.viewer-embed > .viewer { height: 780px; grid-template-columns: minmax(0, 1fr); grid-template-rows: 500px minmax(0, 1fr); }
+.viewer-embed .viewer-stage { height: auto; min-height: 0; }
+.viewer-embed .viewer-side { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.viewer-embed .viewer-side .side-section:first-child { grid-column: auto; }
+@media (max-width: 640px) { .viewer-embed .viewer-side { grid-template-columns: minmax(0, 1fr); } }
+.model-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4); font-size: var(--fs-14); }
+.media { display: block; width: 100%; height: auto; border-radius: var(--r-4); background: #15181b; box-shadow: var(--shadow-2); }
+.page > .media-text { margin-top: var(--s-3); font-size: var(--fs-15); }
+.file-list { list-style: none; margin: var(--s-4) 0 var(--s-6); padding: 0; border-top: 1px solid var(--line); }
+.file-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s-4); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+.file-list a { font-weight: 500; overflow-wrap: anywhere; }
+.file-list small { color: var(--text-3); font-size: var(--fs-13); }
+.file-list p { flex-basis: 100%; margin: 0; font-size: var(--fs-14); color: var(--text-2); }
+@media (max-width: 640px) {
+  .vs-head { display: none; }
+  .vs-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+  .vs-row p { display: grid; grid-template-columns: 34px minmax(0, 1fr); }
+  .vs-tag { display: block; font-weight: 600; color: var(--text); }
+}

@@ -32,15 +32,18 @@ recommended MindoGo MVP stack is on the Tech stack page (`src/data/techstack.js`
 | `src/data/project.js` | MindoGo summary, how it works, system parts, tricycle pickup flow, roles |
 | `src/data/techstack.js` | Tech stack table, weak-signal handling, later features |
 | `src/data/device.js` | Prototype hardware/firmware facts (components, pins, nets, specs, LEDs…) and the MindoGo setup changes |
+| `src/data/v2.js` | Proposed V2 tracker: comparison with V1, power, board, tests and downloads. Shown on the V1 vs V2 page |
 | `src/data/security.js` | Device security plan, current prototype security, privacy, later hardware protections |
 | `src/data/diagrams.js` | Interactive diagram definitions (nodes + edges in SVG units) |
-| `src/data/parts3d.js` | 3D parts: geometry, positions, groups, accuracy, explode offsets, camera views |
+| `src/data/parts3d.js` | 3D parts of V1: geometry, positions, groups, accuracy, explode offsets, camera views |
+| `src/data/parts3dV2.js` | The same for the proposed V2. `src/viewer/deviceModels.js` registers both |
 | `src/viewer/DeviceScene.js` | three.js scene engine (no Vue) |
 | `src/viewer/DeviceViewer.vue` | Explorer UI around the engine |
 | `src/pages/*.vue` | One component per page (`SystemPage`, `TechStackPage`, `AdaptationPage` are MindoGo-specific) |
 | `src/styles/main.css` | Design tokens, light/dark themes and all component styles |
-| `public/models/` | `shell.stl`, `lid.stl`, `pcb-top.png`, `pcb-bottom.png` |
+| `public/models/` | V1: `shell.stl`, `lid.stl`, `pcb-top.png`, `pcb-bottom.png`. V2, in `v2/`: `tracker.glb` (case and board meshes, packed by `tools/pack-v2-model.py`) and the two board faces |
 | `public/img/` | Device photos as WebP (1600 px); full-size PNG originals are in `docs/source-images/` (not shipped) |
+| `public/v2/` | V2 renders, assembly video with captions, board drawings and design files. Sources are in the project's `hardware/v2/` folder, outside this repository |
 | `tools/` | Asset and screenshot scripts (Node, no dependencies) |
 
 **Content rule:** every fact lives in `src/data/`. Pages only lay it out. When firmware, PCB or casing

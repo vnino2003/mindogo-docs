@@ -10,6 +10,8 @@ const DeviceViewer = defineAsyncComponent(() => import('../viewer/DeviceViewer.v
 <template>
   <p>The case is a parametric OpenSCAD model printed in PETG as two parts: a bottom shell and a lid. The 3D view below loads the team's actual print file for DEVICE-03.</p>
 
+  <p>This page describes V1, the existing prototype. The proposed slide-in case is on <a href="#/compare">V1 vs V2</a>.</p>
+
   <SectionTitle id="model">Enclosure model</SectionTitle>
   <div style="height:600px"><DeviceViewer mode="full" preset="enclosure" /></div>
 

@@ -1,10 +1,11 @@
 <script setup>
 // Interactive 3D device explorer. Modes: 'full' (tool UI) or 'compact' (hero preview).
 // Presets: 'device' (whole unit), 'pcb' (carrier board focus), 'enclosure' (outside).
+// model: 'v1' (existing prototype) or 'v2' (proposed). Give the component a :key when it can change.
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { DeviceScene, webglAvailable } from './DeviceScene.js'
-import { parts, partById, groups, views, accuracyLabels } from '../data/parts3d.js'
-import { componentById, categories } from '../data/device.js'
+import { deviceModels } from './deviceModels.js'
+import { categories } from '../data/device.js'
 import { store } from '../store.js'
 import { href } from '../router.js'
 import Icon from '../components/Icon.vue'
@@ -12,7 +13,10 @@ import Icon from '../components/Icon.vue'
 const props = defineProps({
   mode: { type: String, default: 'full' },
   preset: { type: String, default: 'device' },
+  model: { type: String, default: 'v1' },
 })
+const device = deviceModels[props.model]
+const { parts, partById, groups, views, accuracyLabels } = device
 
 const compact = computed(() => props.mode === 'compact')
 const emit = defineEmits(['ready'])
@@ -47,7 +51,8 @@ const state = reactive({
 const hotspotParts = parts.filter(p => p.hotspot)
 const hotspotNumber = Object.fromEntries(hotspotParts.map((p, i) => [p.id, i + 1]))
 const selected = computed(() => (store.selectedPart && partById[store.selectedPart]) || null)
-const selectedDoc = computed(() => selected.value && selected.value.doc ? componentById[selected.value.doc] : null)
+const selectedDoc = computed(() => device.docOf(selected.value))
+const selectedLink = computed(() => device.linkOf(selected.value))
 
 const inspectModes = [
   { id: 'assembled', label: 'Assembled' },
@@ -64,23 +69,25 @@ function applyVisibility() {
   const m = state.inspect
   for (const p of parts) {
     let v = state.groupVis[p.group] && state.partVis[p.id]
-    if (m === 'nocase' && p.group === 'enclosure') v = false
-    if (m === 'nocase' && p.id === 'lidScrews') v = false
-    if (m === 'pcb' && !['pcb'].includes(p.group) && p.id !== 'pcbScrews') v = false
+    if (m === 'nocase' && device.hideNoCase.includes(p.id)) v = false
+    if (m === 'pcb' && p.group !== 'pcb' && !/pcbScrews$/i.test(p.id)) v = false
     s.setPartVisible(p.id, v)
   }
 }
 
 function setInspect(m) {
+  // V2 moves the camera for the exploded view; go back to the chosen view afterwards
+  const leftExploded = device.explodeCamera && state.inspect === 'exploded' && m !== 'exploded'
   state.inspect = m
   const s = scene.value
   if (!s) return
   if (m === 'assembled') { state.opacity = 1; s.setExplode(0) }
   if (m === 'xray') { state.opacity = 0.16; s.setExplode(0) }
   if (m === 'nocase' || m === 'pcb') { state.opacity = 1; s.setExplode(0) }
-  if (m === 'exploded') { state.opacity = 1; s.setExplode(state.explode) }
+  if (m === 'exploded') { state.opacity = 1; s.setExplode(state.explode); s.setExplodeView() }
   s.setCasingOpacity(state.opacity)
   applyVisibility()
+  if (leftExploded) s.setView(state.view)
 }
 
 function toggleCompactExplode() {
@@ -173,6 +180,7 @@ let stageVisible = true
 onMounted(() => {
   if (!supported) { loading.value = false; return }
   const s = new DeviceScene(stage.value, {
+    model: device,
     reducedMotion: store.reducedMotion,
     lite: state.lite,
     onLoad: () => {
@@ -201,8 +209,8 @@ onMounted(() => {
   if (compact.value) {
     s.controls.enableZoom = false
     s.controls.enablePan = false
-    s.camera.position.set(230, 150, 250)
-    s.controls.target.set(14, 26, 0)
+    s.camera.position.set(...device.compactCamera[0])
+    s.controls.target.set(...device.compactCamera[1])
   } else {
     // initial camera is placed directly (no tween)
     s.camera.position.set(...views.find(v => v.id === state.view).pos)
@@ -225,7 +233,7 @@ onBeforeUnmount(() => {
 })
 
 const tipPart = computed(() => tip.value && partById[tip.value.id])
-const tipDoc = computed(() => tipPart.value?.doc ? componentById[tipPart.value.doc] : null)
+const tipDoc = computed(() => device.docOf(tipPart.value))
 const groupParts = id => parts.filter(p => p.group === id)
 
 function onKey(e) {
@@ -288,10 +296,10 @@ function onKey(e) {
           <b>{{ tipPart.name }}</b>
           <span class="tag plain" :class="tipPart.accuracy">{{ accuracyLabels[tipPart.accuracy] }}</span>
           <dl v-if="tipDoc">
-            <dt>Type</dt><dd>{{ categories[tipDoc.category] }}</dd>
-            <dt>Model</dt><dd>{{ tipDoc.model }}</dd>
-            <dt>Power</dt><dd>{{ tipDoc.voltage }}</dd>
-            <dt>Link</dt><dd>{{ tipDoc.iface }}</dd>
+            <template v-if="tipDoc.category"><dt>Type</dt><dd>{{ categories[tipDoc.category] }}</dd></template>
+            <template v-if="tipDoc.model"><dt>Model</dt><dd>{{ tipDoc.model }}</dd></template>
+            <template v-if="tipDoc.voltage"><dt>Power</dt><dd>{{ tipDoc.voltage }}</dd></template>
+            <template v-if="tipDoc.iface"><dt>Link</dt><dd>{{ tipDoc.iface }}</dd></template>
           </dl>
           <div v-else style="color:var(--text-3);margin-top:6px">Illustrative routing between netlist endpoints.</div>
         </div>
@@ -306,16 +314,16 @@ function onKey(e) {
           <h3>{{ selected.name }}</h3>
           <p v-if="selectedDoc">{{ selectedDoc.role }}</p>
           <dl v-if="selectedDoc" class="facts">
-            <dt>Model</dt><dd>{{ selectedDoc.model }}</dd>
-            <dt>Ref.</dt><dd class="mono">{{ selectedDoc.ref }}</dd>
-            <dt>Power</dt><dd>{{ selectedDoc.voltage }}</dd>
-            <dt>Interface</dt><dd>{{ selectedDoc.iface }}</dd>
-            <dt>Connects</dt><dd>{{ selectedDoc.connects }}</dd>
+            <template v-if="selectedDoc.model"><dt>Model</dt><dd>{{ selectedDoc.model }}</dd></template>
+            <template v-if="selectedDoc.ref"><dt>Ref.</dt><dd class="mono">{{ selectedDoc.ref }}</dd></template>
+            <template v-if="selectedDoc.voltage"><dt>Power</dt><dd>{{ selectedDoc.voltage }}</dd></template>
+            <template v-if="selectedDoc.iface"><dt>Interface</dt><dd>{{ selectedDoc.iface }}</dd></template>
+            <template v-if="selectedDoc.connects"><dt>Connects</dt><dd>{{ selectedDoc.connects }}</dd></template>
           </dl>
           <div class="info-actions">
             <button class="btn sm" @click="focusSelected"><Icon name="focus" />Focus</button>
             <button class="btn sm" :aria-pressed="state.isolated === selected.id" @click="isolate"><Icon name="isolate" />{{ state.isolated === selected.id ? 'Show all' : 'Isolate' }}</button>
-            <a v-if="selected.doc" class="btn sm" :href="href('components', selected.doc)"><Icon name="doc" />Docs</a>
+            <a v-if="selectedLink" class="btn sm" :href="href(...selectedLink)"><Icon name="doc" />Docs</a>
             <a v-if="selectedDoc?.datasheet" class="btn sm" :href="selectedDoc.datasheet" target="_blank" rel="noopener"><Icon name="external" />Datasheet</a>
           </div>
         </template>
@@ -363,9 +371,9 @@ function onKey(e) {
       <div class="side-section" style="border-bottom:0">
         <span class="meta-label">Model accuracy</span>
         <div class="chips" style="gap:6px">
-          <span class="tag cad">Casing CAD</span><span class="tag fab">PCB fab files</span><span class="tag approx">Approximate</span>
+          <span v-for="[k, label] in device.accuracyTags" :key="k" class="tag" :class="k">{{ label }}</span>
         </div>
-        <p class="info-empty" style="margin:8px 0 0">Casing, PCB and part positions come from the project's CAD and fabrication files. Module bodies, the switch, USB-C socket and GPS antenna are modelled from photos; wire routes are approximate. Modes here are visual only.</p>
+        <p class="info-empty" style="margin:8px 0 0">{{ device.accuracyNote }}</p>
       </div>
     </aside>
   </section>

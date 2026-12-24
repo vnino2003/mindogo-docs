@@ -4,6 +4,7 @@ import { components, specs, troubleshooting, ledStates, payload, protocols, encl
 import { devicePlan, current, privacy, boundaries } from './security.js'
 import { systemParts, trackingFlow, trackingByVehicle, exceptions, roles } from './project.js'
 import { stack, later, decisions, openChoices } from './techstack.js'
+import { comparison, lights, componentChanges, powerNeeds, powerBranches, powerParts, returnSteps, openSteps, benchTests, openTests, video } from './v2.js'
 
 export const entries = []
 const add = (title, page, anchor, text, kind) => entries.push({ title, page, anchor, text, kind, hay: (title + ' ' + text).toLowerCase() })
@@ -35,6 +36,20 @@ for (const [link, proto, rate, detail] of protocols) add(link, 'communication', 
 for (const [k, v] of enclosure) add(k, 'enclosure', '', v, 'Enclosure')
 for (const s of installation) add(s.title, 'installation', '', s.text, 'Installation')
 for (const [k, v] of [...firmware.facts, ...firmware.timings]) add(k, 'firmware', '', v, 'Firmware')
+// V1 vs V2 (V2 is proposed, so every entry says so)
+for (const c of comparison) add('V1 vs V2: ' + c.topic, 'compare', 'differences', `V1: ${c.v1} Proposed V2: ${c.v2}`, 'V1 vs V2')
+for (const [k, v1, v2] of lights) add('V2 light: ' + k, 'compare', 'lights', `V1: ${v1}. Proposed V2: ${v2}`, 'V1 vs V2')
+for (const [n, change, why] of componentChanges) add(`${n}: ${change.toLowerCase()} in V2`, 'compare', 'components', why, 'V1 vs V2')
+for (const [k, v] of powerNeeds) add('Proposed V2 power: ' + k, 'compare', 'power', v, 'V1 vs V2')
+for (const [k, v, note] of powerBranches) add('Proposed V2 5 V branch: ' + k, 'compare', 'power', `${v}. ${note}`, 'V1 vs V2')
+for (const [k, fitted, why] of powerParts) add('Proposed V2 power part: ' + k, 'compare', 'power', `Fitted: ${fitted}. ${why}`, 'V1 vs V2')
+for (const s of openSteps) add('Service V2 tracker: ' + s.title, 'compare', 'return', s.text, 'V1 vs V2')
+for (const [t, where, pass] of benchTests) add('V2 bench test: ' + t, 'compare', 'bench', `${where}. Pass: ${pass}`, 'V1 vs V2')
+for (const s of returnSteps) add('Remove V2 tracker: ' + s.title, 'compare', 'return', s.text, 'V1 vs V2')
+for (const [t, why] of openTests) add('V2 to test: ' + t, 'compare', 'open', why, 'V1 vs V2')
+add('V2 3D model', 'explorer', 'v2', 'Turn, open and explode the proposed V2 tracker in the 3D explorer', 'V1 vs V2')
+if (video.ready) add('V2 assembly video', 'compare', 'video', 'Assembly and disassembly animation of the proposed V2 tracker, cradle and board', 'V1 vs V2')
+add('V2 design files', 'compare', 'files', 'Download STEP, STL, KiCad, Gerber and BOM files for the proposed V2 tracker', 'V1 vs V2')
 
 export function search(q) {
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean)

@@ -196,10 +196,9 @@ function esp32(ctx) {
 // ── A7670C LTE breakout (green board as in the photos) ──────────────
 // origin: centre of the board bottom. 7 header pads along the +X edge (H1); IPEX + red LED at the back-left;
 // metal can (SIM holder) centre-left; 4 pads along the front edge. Layout traced from the interior photo.
-function a7670(ctx) {
+function a7670(ctx, { W = 29, D = 23, pinX = 10.6, pinY = 1.4 } = {}) {
   const k = new Kit(ctx)
-  const W = 29, D = 23, T = 1.6
-  const pinX = 10.6, pinY = 1.4
+  const T = 1.6
   const tex = canvasTex(W, D, '#1f7a3c', g => {
     traces(g, '#2a8f4c', [[[3, 3], [7, 6], [7, 9]], [[16, 3], [19, 6], [23, 6]], [[16, 15], [20, 19], [22, 19]], [[22, 8], [22, 15]]], 0.3)
     for (let i = 0; i < 7; i++) pad(g, W / 2 + pinX, D / 2 - pinY - 7.62 + i * 2.54, 1.0, 0.45, i === 6)
@@ -288,9 +287,9 @@ function cd42(ctx) {
 
 // ── DC-DC buck module (3.3 V for the GPS) ────────────────────────────
 // origin: centre of the board bottom; long side along Y; IN pads toward +Y, OUT toward −Y.
-function buck(ctx) {
+function buck(ctx, { D = 16.5, pinY = 6.7 } = {}) {
   const k = new Kit(ctx)
-  const W = 17, D = 16.5, T = 1.2
+  const W = 17, T = 1.2
   const tex = canvasTex(W, D, '#17191d', g => {
     for (const [x, y, s] of [[2.6, 1.8, 'IN+'], [W - 2.6, 1.8, 'IN-'], [2.6, D - 1.8, 'OUT+'], [W - 2.6, D - 1.8, 'OUT-']]) {
       pad(g, x, y, 1.1, 0.5); text(g, s, x, y + (y < 5 ? 2.1 : -2.1), 0.95, { weight: 700 })
@@ -298,7 +297,7 @@ function buck(ctx) {
     traces(g, '#24272c', [[[3, 4], [6, 8], [6, 14]], [[14, 4], [14, 18]]], 0.6)
   })
   k.board(W, D, T, 'pcbBlack', tex)
-  for (const [x, y] of [[-5.9, 6.7], [5.9, 6.7], [-5.9, -6.7], [5.9, -6.7]]) k.malePins(1, x, y, 'y', { plastic: false, length: 4.5 })
+  for (const [x, y] of [[-5.9, pinY], [5.9, pinY], [-5.9, -pinY], [5.9, -pinY]]) k.malePins(1, x, y, 'y', { plastic: false, length: 4.5 })
   k.box(5.4, 5.4, 4, 'inductorGrey', -2.6, -1.4, T)
   k.ic(4.9, 3.9, 1.5, 3.4, 2.6, T, 4, false)
   k.box(4.3, 2.6, 2.1, 'smdCap', 3.8, -3.6, T)
@@ -423,10 +422,21 @@ function lteAntenna(ctx) {
   k.cyl(3.1, 12, 'gold', 1, 0, 0, 'x', 24)             // threaded barrel through the wall
   k.cyl(4.6, 2.2, 'gold', 1.1, 0, 0, 'x', 6)           // hex nut
   k.cyl(4.0, 1.0, 'gold', 2.6, 0, 0, 'x', 28)          // washer
-  k.cyl(4.6, 10, 'antennaWhite', 8, 0, 0, 'x', 32)     // knurled base
-  k.add(new THREE.SphereGeometry(5.2, 28, 18), 'antennaWhite', 14.5, 0, 0)
-  k.cyl(5.0, 96, 'antennaWhite', 14.5, 0, 4, 'z', 32, 4.1)
-  k.add(new THREE.SphereGeometry(4.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), 'antennaWhite', 14.5, 0, 100).rotation.x = Math.PI / 2
+  k.cyl(4.6, 10, 'antennaBlack', 8, 0, 0, 'x', 32)     // knurled base
+  k.add(new THREE.SphereGeometry(5.2, 28, 18), 'antennaBlack', 14.5, 0, 0)
+  k.cyl(5.0, 96, 'antennaBlack', 14.5, 0, 4, 'z', 32, 4.1)
+  k.add(new THREE.SphereGeometry(4.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), 'antennaBlack', 14.5, 0, 100).rotation.x = Math.PI / 2
+  return k.done()
+}
+
+// ── the same antenna on V2, without its jack: base along +X, then hanging down (−Y) ──
+// origin: end of the jack thread where the antenna base starts.
+function lteWhip(ctx) {
+  const k = new Kit(ctx)
+  k.cyl(4.6, 10, 'antennaBlack', 5, 0, 0, 'x', 32)
+  k.add(new THREE.SphereGeometry(5.2, 28, 18), 'antennaBlack', 11.5, 0, 0)
+  k.cyl(4.1, 96, 'antennaBlack', 11.5, -52, 0, 'y', 32, 5.0)
+  k.add(new THREE.SphereGeometry(4.1, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 'antennaBlack', 11.5, -100, 0)
   return k.done()
 }
 
@@ -471,7 +481,7 @@ function electrolytic(ctx, { r = 4, h = 12.5 } = {}) {
   return k.done()
 }
 
-const builders = { esp32, a7670, neo6m, cd42, buck, lipo, rocker, crimp, usbcPanel, gpsPuck, gpsSma, lteAntenna, femaleHeader, jst, electrolytic }
+const builders = { esp32, a7670, neo6m, cd42, buck, lipo, rocker, crimp, usbcPanel, gpsPuck, gpsSma, lteAntenna, lteWhip, femaleHeader, jst, electrolytic }
 
 // Merge meshes that share a material into one mesh (fewer draw calls). Builders get one material per
 // name and part from ctx.mat, so a 30-mesh module usually collapses to under ten draws.
