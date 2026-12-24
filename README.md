@@ -12,10 +12,10 @@ npm run dev        # http://localhost:5190
 npm run build      # static site in dist/
 ```
 
-**Live site:** https://vnino2003.github.io/mindogo-docs/. Every push to `main` rebuilds it
-(`.github/workflows/deploy.yml` publishes `dist/` to the `gh-pages` branch). The build uses relative
-paths (`base: './'`), so it also works from any other folder or host. GitHub Pages is static: the
-assistant answers there from the built-in answers only.
+**Live site:** https://mindogo-docs.vercel.app. Vercel builds it from every push to `main`. The build uses
+relative paths (`base: './'`), so it also works from any other folder or host. `.github/workflows/deploy.yml`
+also publishes `dist/` to the `gh-pages` branch, but GitHub Pages is switched off in the repository settings.
+On a static host the assistant answers from the built-in answers only.
 
 Stack of this site: Vue 3 + Vite. The only runtime dependency besides Vue is `three` (3D viewer), which
 is loaded lazily — docs pages render without it. This is the documentation-site stack only; the
