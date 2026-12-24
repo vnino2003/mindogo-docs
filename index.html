@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./mindogo-mark.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Technical documentation for MindoGo, a proposed unified provincial transportation platform for Mindoro: system context, tech stack, security, and the reused GPS/LTE tracking prototype with its 3D explorer." />
+    <title>MindoGo technical docs</title>
+    <script>
+      // apply the saved or system theme before first paint (no light/dark flash)
+      try {
+        var t = localStorage.getItem('mindogo-docs-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+      // The guide's loading screen (src/guide/GuideBoot.vue): once per tab, never with
+      // reduced motion, never when the guide is paused, never on Back/Forward.
+      try {
+        var nav = performance.getEntriesByType('navigation')[0]
+        if (sessionStorage.getItem('mindogo-intro-seen') !== 'true' && sessionStorage.getItem('mindogo-guide-paused') !== 'true' &&
+            matchMedia('(prefers-reduced-motion: no-preference)').matches && (!nav || nav.type !== 'back_forward')) {
+          document.documentElement.dataset.boot = 'loading'
+          // Safety net in case the loader never runs.
+          setTimeout(function () {
+            var root = document.documentElement
+            if (root.dataset.boot && root.dataset.boot !== 'done') { root.dataset.boot = 'done'; dispatchEvent(new Event('boot-done')) }
+          }, 4500)
+        }
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-Ber5U1dy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BsxjZN3v.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>This documentation needs JavaScript. The source data is in src/data/ of this project.</noscript>
+  </body>
+</html>
