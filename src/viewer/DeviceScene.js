@@ -416,6 +416,8 @@ export class DeviceScene {
     if (instant || this.reducedMotion) { this.explode = e; this._applyExplode() }
   }
 
+  showCompactView() { this._tweenCamera(...this.model.compactCamera.map(p => new THREE.Vector3(...p))) }
+
   setAutoRotate(v) { this.controls.autoRotate = v }
 
   setLite(v) {
@@ -454,9 +456,12 @@ export class DeviceScene {
   }
 
   // Camera for the exploded view, when the model defines one (V2: from the side, so the lid hides nothing)
-  setExplodeView() {
+  // closer < 1 moves the camera in (home page preview)
+  setExplodeView(closer = 1) {
     const v = this.model.explodeCamera
-    if (v) this._tweenCamera(new THREE.Vector3(...v[0]), new THREE.Vector3(...v[1]))
+    if (!v) return
+    const target = new THREE.Vector3(...v[1])
+    this._tweenCamera(new THREE.Vector3(...v[0]).sub(target).multiplyScalar(closer).add(target), target)
   }
 
   reset() {
@@ -595,6 +600,11 @@ export class DeviceScene {
       this.explode += (this.explodeTarget - this.explode) * Math.min(1, dt * 7)
       if (Math.abs(this.explode - this.explodeTarget) < 0.001) this.explode = this.explodeTarget
       this._applyExplode()
+    }
+    if (this.opts.swing && this.controls.autoRotate) {
+      const a = this.controls.getAzimuthalAngle(), v = Math.abs(this.controls.autoRotateSpeed)
+      if (a > 0.85) this.controls.autoRotateSpeed = v
+      else if (a < -0.6) this.controls.autoRotateSpeed = -v
     }
     this.controls.update()
     this.renderer.render(this.scene, this.camera)

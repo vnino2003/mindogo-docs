@@ -84,10 +84,11 @@ function setInspect(m) {
   if (m === 'assembled') { state.opacity = 1; s.setExplode(0) }
   if (m === 'xray') { state.opacity = 0.16; s.setExplode(0) }
   if (m === 'nocase' || m === 'pcb') { state.opacity = 1; s.setExplode(0) }
-  if (m === 'exploded') { state.opacity = 1; s.setExplode(state.explode); s.setExplodeView() }
+  if (m === 'exploded') { state.opacity = 1; s.setExplode(state.explode); s.setExplodeView(compact.value ? 0.76 : 1) }
   s.setCasingOpacity(state.opacity)
   applyVisibility()
-  if (leftExploded) s.setView(state.view)
+  if (leftExploded && compact.value) s.showCompactView()
+  else if (leftExploded) s.setView(state.view)
 }
 
 function toggleCompactExplode() {
@@ -95,7 +96,7 @@ function toggleCompactExplode() {
   const opening = state.inspect !== 'exploded'
   setInspect(opening ? 'exploded' : 'assembled')
   state.autoRotate = !opening && !store.reducedMotion
-  if (opening && scene.value) {
+  if (opening && scene.value && !device.explodeCamera) {
     scene.value.camera.position.set(245, 195, 255)
     scene.value.controls.target.set(14, 35, 0)
     scene.value.controls.update()
@@ -181,6 +182,7 @@ onMounted(() => {
   if (!supported) { loading.value = false; return }
   const s = new DeviceScene(stage.value, {
     model: device,
+    swing: compact.value && device.orient === 'wall', // turn left and right; the back of a wall mount is not worth showing
     reducedMotion: store.reducedMotion,
     lite: state.lite,
     onLoad: () => {

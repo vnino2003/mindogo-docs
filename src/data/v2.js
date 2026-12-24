@@ -52,6 +52,14 @@ export const comparison = [
   },
 ]
 
+// Home page strip under the 3D model
+export const heroStats = [
+  { value: '104 × 74 × 32', label: 'Case, mm' },
+  { value: '5 V USB-C', label: 'From a vehicle adapter, no battery' },
+  { value: '4G LTE', label: 'Same modem as V1, with 2G fallback' },
+  { value: 'Slide-in cradle', label: 'Adhesive mount, no drilling' },
+]
+
 export const lights = [
   ['PWR', 'Red LED, steady: switched on', 'Steady: 5 V is present on the board. It does not prove the firmware is running'],
   ['LTE', 'No separate light. One blue network LED covers every mode', 'Registered on an LTE network. Needs new firmware; stays off with V1 firmware'],

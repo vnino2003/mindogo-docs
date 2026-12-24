@@ -1,6 +1,7 @@
 <script setup>
 import { defineAsyncComponent, ref } from 'vue'
 import { meta, overview, components } from '../data/device.js'
+import { heroStats } from '../data/v2.js'
 import { project, howItWorks, trackingByVehicle } from '../data/project.js'
 import { statuses, statusOrder } from '../data/status.js'
 import { href } from '../router.js'
@@ -20,8 +21,8 @@ function open3d(id) { store.selectedPart = partFor[id] }
 const ways = [
   { n: '01', title: 'The platform', status: ['proposed'], text: 'What MindoGo is meant to do, how its parts connect, and the tools proposed to build it.',
     links: [['System context', href('system')], ['How live tracking works', href('system', 'tracking')], ['Tech stack', href('techstack')], ['Using the device with MindoGo', href('adaptation')]] },
-  { n: '02', title: 'The tracking device', status: ['existing'], text: 'The GPS/LTE prototype that already exists: its parts, board, power, firmware and case.',
-    links: [['3D device explorer', href('explorer')], ['Device simulator', href('simulator')], ['Technical specifications', href('specs')], ['Components & BOM', href('components')], ['Power supply', href('power')]] },
+  { n: '02', title: 'The tracking device', status: ['existing', 'proposed'], text: 'V1, the GPS/LTE prototype that already exists, and V2, its proposed redesign.',
+    links: [['3D device explorer', href('explorer')], ['V1 vs V2', href('compare')], ['Device simulator', href('simulator')], ['Technical specifications', href('specs')], ['Components & BOM', href('components')], ['Power supply', href('power')]] },
   { n: '03', title: 'Security & limits', status: ['existing', 'proposed'], text: 'What protects the device and its data today, what is still missing, and what is proposed.',
     links: [['Trust boundaries', href('security', 'boundaries')], ['Device security plan', href('security', 'device')], ['Limitations & open items', href('limitations')]] },
 ]
@@ -33,24 +34,24 @@ const ways = [
       <h1 id="hero-title">Public transport in <em>{{ project.region }}</em>.</h1>
     </header>
     <div class="hero-actions">
-      <a class="btn primary" :href="href('system')">System design<Icon name="arrow" /></a>
-      <a class="btn" :href="href('explorer')"><Icon name="cube" />Device in 3D</a>
+      <a class="btn primary" :href="href('explorer', 'v2')"><Icon name="cube" />Explore V2 in 3D</a>
+      <a class="btn" :href="href('system')">System design<Icon name="arrow" /></a>
     </div>
     <figure class="hero-figure">
       <div class="hero-stage" :class="{ interactive: viewerReady }">
-        <img v-if="!viewerReady" class="hero-poster" src="img/tracker-preview.webp" width="816" height="600" fetchpriority="high" alt="Assembled GPS tracker with its LTE antenna and external GPS receiver" />
-        <DeviceViewer mode="compact" @ready="viewerReady = true" />
+        <img v-if="!viewerReady" class="hero-poster" src="img/tracker-v2-preview.webp" width="1200" height="1100" fetchpriority="high" alt="Proposed V2 tracker in its wall cradle, with a USB-C cable, a black LTE antenna and a GPS antenna" />
+        <DeviceViewer model="v2" mode="compact" @ready="viewerReady = true" />
       </div>
       <figcaption>
-        <strong>GPS / 4G LTE tracker</strong>
-        <span>Working prototype · {{ meta.unit }}</span>
+        <strong>MindoGo tracker V2</strong>
+        <span>Proposed design, not built yet. <a :href="href('compare')">Compare it with V1</a>, the working prototype ({{ meta.unit }}).</span>
       </figcaption>
     </figure>
     <p class="lead">{{ project.summary }}</p>
   </section>
 
   <div class="kv-strip reveal" v-reveal>
-    <div v-for="s in overview.stats" :key="s.label"><div class="v">{{ s.value }}</div><div class="l">{{ s.label }}</div></div>
+    <div v-for="s in heroStats" :key="s.label"><div class="v">{{ s.value }}</div><div class="l">{{ s.label }}</div></div>
   </div>
 
   <section class="home-section">
@@ -83,7 +84,7 @@ const ways = [
   </section>
 
   <section class="home-section">
-    <header><SectionTitle id="device">The tracking device</SectionTitle><p>{{ overview.summary }}</p></header>
+    <header><SectionTitle id="device">The working prototype (V1)</SectionTitle><p>{{ overview.summary }}</p></header>
     <div class="home-cols">
       <figure class="figure reveal" v-reveal style="margin-top:var(--s-4)">
         <img src="img/interior.webp" width="1600" height="1867" alt="Two opened units showing the A7670C modem, NEO-6M GPS, ESP32, CD42 module and carrier PCB" loading="lazy" />

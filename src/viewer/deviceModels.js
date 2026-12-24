@@ -16,7 +16,7 @@ export const deviceModels = {
   v2: {
     ...v2, id: 'v2', orient: 'wall', shellId: 'v2Base', glb: 'models/v2/tracker.glb',
     hideNoCase: ['v2Base', 'v2Lid', 'v2LidScrews', 'v2Cradle', 'v2Latch', 'v2LatchScrews'],
-    compactCamera: [[265, 130, 500], [14, 16, 5]],
+    compactCamera: [[165, 80, 330], [18, 22, 5]],
     explodeCamera: [[-420, 190, 330], [8, 2, 42]],
     docOf: p => p?.info || null,
     linkOf: p => (p?.info ? ['compare', p.info.section] : null),
